@@ -1,0 +1,313 @@
+# Lab 4 — Build a Map with SLAM
+
+## Before you start — use the current course files
+
+Keep using the course folder you already cloned. In your Ubuntu/WSL terminal, run `git remote -v` from the course folder. Your fetch and push remote `origin` should point to your GitHub fork, and `upstream` should point to the public course repository.
+
+### Connect your existing clone to your GitHub fork
+
+**If `origin` still points to the public course repository, [create your fork and connect your existing clone first](../docs/UPDATING_COURSE_REPOSITORY.md#1-already-cloned-the-public-course-repository).** If you need a fresh clone, use [Step 2](../docs/UPDATING_COURSE_REPOSITORY.md#2-fork-and-clone-new-students).
+
+Then follow [Steps 3–5](../docs/UPDATING_COURSE_REPOSITORY.md#3-save-your-work) to save your changes, update local `main` from `upstream`, and push to your fork.
+
+## Open in VS Code through WSL
+
+After cloning the repository, open **Windows Terminal / PowerShell**, run `wsl`, then run these commands in **Ubuntu/WSL**:
+
+```bash
+cd ~/courses/eel4332-autonomous-vehicle-labs
+code .
+```
+
+Confirm VS Code shows **WSL: Ubuntu** (or your Ubuntu distribution) in the lower-left corner. Open `lab04_slam/README.md` in Explorer. Choose **Terminal → New Terminal**; when working from this lab directory, run:
+
+```bash
+cd ~/courses/eel4332-autonomous-vehicle-labs/lab04_slam
+```
+
+Use that Ubuntu terminal for the commands below; follow any later `cd` commands as written. This assumes VS Code is installed on Windows with the **WSL extension**. If the repository is not cloned yet, use the inline setup above.
+
+## Mission
+
+Create and save **two maps with Cartographer**: TurtleBot3 World first, then TurtleBot3 House. Reuse **both maps in Lab 5**; House adds practice with rooms, doorways, and revisits. Complete Labs 00–03 first. Earlier Lab 2 installations may use another simulator; check packages below.
+
+Use **VS Code's integrated terminal with the WSL: Ubuntu indicator**, or a separate **Ubuntu/WSL terminal**. Both work. Open additional VS Code terminals with **Terminal → New Terminal** or **+**. Run each long-running node in its own terminal.
+
+Commands below are ready to copy: no leading `$` prompt is included. Keep dollar signs *inside* commands, such as `$PWD` and `$(...)`.
+
+Use **Waffle in TurtleBot3 World**, then **Waffle Pi in TurtleBot3 House**. Set the matching model in every terminal. Before switching worlds, stop motion, stop teleoperation/SLAM/navigation, and press **Ctrl+C in the simulator launch terminal**. Wait for the processes to exit; closing the Gazebo window alone may leave the server running.
+
+
+## 1. Install and verify
+
+If the required packages are already installed, source the workspace and run the checks at the end of this section. Otherwise complete the installation:
+
+### Install packages (once; skip if the checks already pass)
+
+Use an Ubuntu/WSL terminal, not PowerShell. Keep your existing Ubuntu 24.04, ROS 2 Jazzy, and working modern Gazebo installation. Stop old simulations. Use the system ROS terminal for building; if the course Python environment is active, run `deactivate` first.
+
+```bash
+source /opt/ros/jazzy/setup.bash
+sudo apt update
+sudo apt install git python3-colcon-common-extensions python3-rosdep ros-jazzy-ros-gz ros-jazzy-xacro ros-jazzy-cartographer ros-jazzy-cartographer-ros ros-jazzy-navigation2 ros-jazzy-nav2-bringup
+mkdir -p ~/turtlebot3_ws/src
+cd ~/turtlebot3_ws/src
+```
+
+Download the official Jazzy sources. These commands preserve existing source directories:
+
+```bash
+for repository in DynamixelSDK turtlebot3_msgs turtlebot3 turtlebot3_simulations; do
+  if [ ! -d "$repository" ]; then
+    git clone -b jazzy "https://github.com/ROBOTIS-GIT/$repository.git"
+  fi
+  git -C "$repository" branch --show-current
+done
+```
+
+Each branch check should print `jazzy`. If cloning fails or an existing directory is on another branch, stop and ask the instructor; do not delete it or clone duplicate packages elsewhere. `turtlebot3` supplies the core packages; **`turtlebot3_simulations` separately supplies `turtlebot3_gazebo`**.
+
+Install workspace dependencies and build:
+
+```bash
+cd ~/turtlebot3_ws
+rosdep update
+rosdep install --from-paths src --ignore-src -r -y --rosdistro jazzy
+colcon build --symlink-install
+```
+
+If `rosdep` reports that it is not initialized, run `sudo rosdep init` once, then repeat `rosdep update` and the dependency command. Continue only after dependency installation and the build succeed. Do not use `sudo colcon build`.
+
+Reload the environment **after building**:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/turtlebot3_ws/install/setup.bash
+export TURTLEBOT3_MODEL=waffle
+ros2 pkg prefix turtlebot3_gazebo
+ros2 pkg prefix turtlebot3_teleop
+ros2 pkg prefix turtlebot3_cartographer
+ros2 pkg prefix turtlebot3_navigation2
+```
+
+Every check must print an installation path. Sourcing exposes built packages; it does not install missing ones. Robot software belongs in `~/turtlebot3_ws`; student code/results belong in your course fork.
+
+
+## 2. Start the world — Terminal 1
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/turtlebot3_ws/install/setup.bash
+export TURTLEBOT3_MODEL=waffle
+ros2 launch turtlebot3_gazebo turtlebot3_world.launch.py
+```
+
+Leave running and confirm Gazebo is playing. Do not start Nav2 during mapping.
+
+## 3. Start mapping — Terminal 2
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/turtlebot3_ws/install/setup.bash
+export TURTLEBOT3_MODEL=waffle
+ros2 launch turtlebot3_cartographer cartographer.launch.py use_sim_time:=True
+```
+
+Leave running. RViz2 should open; set Fixed Frame to `map` if needed and check the map, laser scan, and robot. Cartographer supplies the mapper; do not also start SLAM Toolbox.
+
+## 4. Explore — Terminal 3
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/turtlebot3_ws/install/setup.bash
+export TURTLEBOT3_MODEL=waffle
+ros2 run turtlebot3_teleop teleop_keyboard
+```
+
+Click inside Terminal 3. Use `w/x` to increase/decrease linear velocity, `a/d` to change turning velocity, and `s` or Space to stop. Watch the printed velocities and drive slowly. Every terminal needs its own source/export commands; `KeyError: 'TURTLEBOT3_MODEL'` indicates a missing export.
+
+Record **Video 1 — TurtleBot3 World**, showing both first exploration and a later revisit in this same simulator/Cartographer session. You may join short clips; do not restart mapping between the first-visit and revisit portions. Show Gazebo and RViz2's map clearly. Stop motion before switching windows. Briefly point out any visible map change, or say no clear correction is visible; revisiting does not guarantee a visible loop-closure correction.
+
+After saving this World map, repeat the procedure in House below for **Video 2**. Keep each environment's first visit and revisit in its own continuous mapping session.
+
+<details>
+<summary>Expected output — first exploration</summary>
+
+![Expected output — first exploration](images/mapping_first_visit.png)
+
+Gazebo shows the robot while RViz2 builds the occupancy map. Your exploration route and map appearance may differ.
+
+</details>
+
+<details>
+<summary>Expected output — later exploration / revisit</summary>
+
+![Expected output — later exploration / revisit](images/mapping_revisit.png)
+
+Use the same mapping session to revisit known areas. This screenshot illustrates a more complete map; a still image alone does not prove loop closure.
+
+</details>
+
+The screenshots also show an old `slam.yaml` editor tab. It is incidental: this lab runs Cartographer and does not require editing that SLAM Toolbox file.
+
+## 5. Save your map — Terminal 4
+
+Press `s` in Terminal 3 and confirm the robot stops. Keep Gazebo and Cartographer running while saving:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/turtlebot3_ws/install/setup.bash
+export TURTLEBOT3_MODEL=waffle
+cd ~/courses/eel4332-autonomous-vehicle-labs/lab04_slam
+mkdir -p results
+ros2 run nav2_map_server map_saver_cli -f "$PWD/results/map" --ros-args -p use_sim_time:=true
+realpath results/map.yaml
+```
+
+Use your actual course path if different. Keep `map.yaml` and its referenced image (normally `map.pgm`) together. Inspect the image and YAML's resolution, origin, and image filename. Record the absolute YAML path for Lab 5.
+
+<details>
+<summary>Expected output — map saved successfully</summary>
+
+![Expected output — map saved successfully](images/map_saved.png)
+
+Look for “Map saved successfully” and the generated map.pgm/map.yaml files. Warnings about unspecified thresholds/image format can accompany a successful save.
+
+</details>
+
+
+### View the saved .pgm map
+
+A `.pgm` is a grayscale image; VS Code may not preview it directly. From `lab04_slam/`, create a PNG preview:
+
+```bash
+sudo apt install python3-pil
+python3 -c "from PIL import Image; Image.open('results/map.pgm').save('results/map_preview.png')"
+code results/map_preview.png
+```
+
+Run these in a normal Ubuntu/WSL terminal (outside a Python virtual environment). Black pixels typically indicate occupied cells, light pixels free space, and gray unknown space; interpret them with the saved YAML thresholds. Keep the original `.pgm` and `.yaml` for Lab 5; the PNG is only a viewing copy.
+
+After saving, stop teleop, Cartographer, and the simulator with Ctrl+C in their terminals. Restart fresh for a new map; restarting only Gazebo does not clear an existing mapper.
+
+## 6. Map TurtleBot3 House — required second environment
+
+Save the World map first as `results/map.yaml` + image. Stop motion and **Ctrl+C teleop, Cartographer and the simulator**. Start a fresh mapping session for House; never run two Gazebo worlds or reuse the World mapper state in House.
+
+**Terminal 1 — House:** the ROBOTIS House example uses **`waffle_pi`**.
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/turtlebot3_ws/install/setup.bash
+export TURTLEBOT3_MODEL=waffle_pi
+ros2 launch turtlebot3_gazebo turtlebot3_house.launch.py
+```
+
+**Terminal 2 — Cartographer:**
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/turtlebot3_ws/install/setup.bash
+export TURTLEBOT3_MODEL=waffle_pi
+ros2 launch turtlebot3_cartographer cartographer.launch.py use_sim_time:=True
+```
+
+**Terminal 3 — driving:**
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/turtlebot3_ws/install/setup.bash
+export TURTLEBOT3_MODEL=waffle_pi
+ros2 run turtlebot3_teleop teleop_keyboard
+```
+
+Drive slowly through connected rooms and doorways, turn to observe walls, then revisit an earlier room/corridor. Avoid collisions and getting trapped by furniture. Record **Video 2 — TurtleBot3 House**, showing first exploration and a later revisit in this same mapping session.
+
+Stop the robot and save while Gazebo/Cartographer remain running. **Terminal 4:**
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/turtlebot3_ws/install/setup.bash
+export TURTLEBOT3_MODEL=waffle_pi
+cd ~/courses/eel4332-autonomous-vehicle-labs/lab04_slam
+mkdir -p results
+ros2 run nav2_map_server map_saver_cli -f "$PWD/results/house_map" --ros-args -p use_sim_time:=true
+realpath results/house_map.yaml
+```
+
+Keep `house_map.yaml` and its image together; do not overwrite the World `map.yaml`/image pair. View House using the same PGM-to-PNG procedure, substituting `house_map.pgm` and `house_map_preview.png`. Stop all House launches after saving. **Lab 5 uses both saved maps:** Waffle + World with `results/map.yaml`, then Waffle Pi + House with `results/house_map.yaml`. Stop all launches before switching; keep each YAML with its matching image.
+
+## What to Submit
+
+Submit **two screen-recording videos and short written answers**:
+
+1. **TurtleBot3 World:** first exploration and a later revisit, with Gazebo and the evolving RViz2 map visible.
+2. **TurtleBot3 House:** first exploration and a later revisit, with Gazebo and the evolving RViz2 map visible.
+3. **Short written answers to all three Discussion Questions below**, in your own words. Use about 2–4 sentences per question and refer to your World/House observations where relevant. Submit one document or text entry alongside the two videos.
+
+Within each video, the first visit and revisit must use the same mapping session. Briefly explain any visible change, or say no clear correction was visible. Short joined clips are fine; no full-session recording is needed.
+
+The written answers are the only written submission; no additional report, `answers.md`, screenshots, or map upload is required. Save and retain **both** YAML/image pairs locally. Lab 5 uses both maps with their matching worlds/models.
+
+## Discussion Questions — required written answers
+
+1. Why does mapping need robot motion information as well as laser scans?
+2. How might revisiting an area improve a map?
+3. What parts of your map could cause navigation problems?
+
+## Optional Background
+
+[SLAM background](OPTIONAL_BACKGROUND.md) and [Kalman extension](ALGORITHM_EXPERIMENT.md). SLAM Toolbox examples there describe an optional alternative, not the required mapper.
+
+## Troubleshooting
+
+### Robot missing after relaunch: check leftover Gazebo processes
+
+If the launch reports **Entity creation successful** but the Entity Tree has no `waffle`, and the log warns **Found additional publishers on /clock** or **/stats**, another simulation may still be running. This cleanup resolved that symptom on the instructor's WSL system.
+
+1. Stop motion. Save any map/results you need, then press **Ctrl+C** in all simulator, teleoperation, SLAM, and navigation launch terminals.
+2. In a separate Ubuntu/WSL terminal, inspect remaining Gazebo processes:
+
+```bash
+pgrep -af 'gz sim|gz-sim'
+```
+
+3. If the output lists leftover Gazebo processes and you intend to stop **all Gazebo simulations owned by your user**, run:
+
+```bash
+pkill -f 'gz sim'
+pkill -f 'gz-sim'
+pgrep -af 'gz sim|gz-sim'
+```
+
+No output from the final check means no matching processes remain. These commands close matching Gazebo servers/GUI processes, so use them only for cleanup, not during a trial you want to keep.
+
+4. Relaunch **one** world:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/turtlebot3_ws/install/setup.bash
+export TURTLEBOT3_MODEL=waffle
+ros2 launch turtlebot3_gazebo turtlebot3_world.launch.py
+```
+
+Confirm `waffle` appears in Gazebo's Entity Tree before restarting teleoperation, SLAM, or navigation in separate sourced terminals. If the robot is still absent, capture the complete launch output rather than repeatedly launching more worlds.
+
+
+- Package not found: confirm installation/build succeeded, then source the workspace in that terminal.
+- No robot motion: click the keyboard terminal, check printed velocities, and confirm Gazebo is playing.
+- No map: inspect Cartographer's full error output and check `ros2 topic echo /scan --once`.
+- Do not combine this workflow with the earlier Nav2-minimal simulator, custom TF bridges, or mesh workarounds.
+
+
+## References
+
+These procedures adapt the official **Jazzy** workflow, with explicit per-terminal environment setup:
+
+- [ROBOTIS PC Setup](https://docs.robotis.com/docs/systems/turtlebot3/quick_start_guide/pc_setup/?ros=jazzy)
+- [ROBOTIS Gazebo Simulation](https://docs.robotis.com/docs/systems/turtlebot3/simulation/gazebo_simulation/?ros=jazzy)
+- [ROBOTIS SLAM Simulation](https://docs.robotis.com/docs/systems/turtlebot3/simulation/slam_simulation/?ros=jazzy)
+- [ROBOTIS Navigation Simulation](https://docs.robotis.com/docs/systems/turtlebot3/simulation/navigation_simulation/?ros=jazzy)
+
+
+Continue to [Lab 5](../lab05_navigation/README.md).
