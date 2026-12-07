@@ -1,0 +1,22 @@
+== Terminal 2 readiness ==
+GPS_LOCALIZATION_READY: known Home initialization + rtk GPS + local odometry/IMU; starting Nav2.
+CAMPUS_MAP_READY: active map_server and validated /map 4867 x 5334 at 0.25 m/cell.
+[INFO] [1796405379.600664388] [lifecycle_manager_navigation]: Managed nodes are active
+== Forbidden goal check 1: grass beside the walkway (Home + 8 m west) ==
+GOAL grass: map (-146.27, 157.53, yaw 0.00)
+  grass: distance remaining 0.00 m, recoveries 0
+RESULT grass: ABORTED after 40.3 s sim time
+SEQUENCE_STOPPED
+== Forbidden goal check 2: asphalt motor lane, away from crossings ==
+GOAL asphalt_lane: map (-266.90, 147.90, yaw 1.04)
+RESULT asphalt_lane: ABORTED after 0.0 s sim time
+SEQUENCE_STOPPED
+== README Terminal 4: A, then B, then Home ==
+$ python3 .../gps_goal.py --waypoint A && ... --waypoint B && ... --home
+Accepted GPS-aligned ENU goal (-129.77, 174.72) m. Ctrl+C cancels.
+SUCCEEDED: Nav2 reports the goal reached. Verify the robot in Gazebo.
+Accepted GPS-aligned ENU goal (-142.87, 138.07) m. Ctrl+C cancels.
+SUCCEEDED: Nav2 reports the goal reached. Verify the robot in Gazebo.
+Accepted GPS-aligned ENU goal (-138.27, 157.53) m. Ctrl+C cancels.
+SUCCEEDED: Nav2 reports the goal reached. Verify the robot in Gazebo.
+== done ==

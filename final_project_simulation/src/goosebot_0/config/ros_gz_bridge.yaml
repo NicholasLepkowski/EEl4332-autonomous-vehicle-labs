@@ -1,0 +1,106 @@
+# gz-transport <-> ROS 2 topic bridge for goosebot_0.
+# Loaded by ros_gz_bridge/parameter_bridge via the spawn launch file.
+# Topic names here must exactly match the <topic> values set in
+# robot_urdf.xacro's gz-sim plugins.
+
+# Sim clock -- required for use_sim_time:=true to actually mean anything
+# (nav2_params.yaml sets it everywhere; without this bridge every node
+# just free-runs on the wall clock instead).
+- ros_topic_name: "clock"
+  gz_topic_name: "clock"
+  ros_type_name: "rosgraph_msgs/msg/Clock"
+  gz_type_name: "gz.msgs.Clock"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "cmd_vel"
+  gz_topic_name: "cmd_vel"
+  ros_type_name: "geometry_msgs/msg/Twist"
+  gz_type_name: "gz.msgs.Twist"
+  direction: ROS_TO_GZ
+
+# NOTE: no "odom" bridge entry here anymore. This robot has no wheel
+# encoders; Gazebo's diff-drive plugin has publish_odom/publish_odom_tf
+# set to false (see robot_urdf.xacro), and cmd_vel_to_odom.py publishes
+# /odom directly on the ROS side by integrating /cmd_vel -- there is no
+# gz-transport "odom" topic left to bridge. If you ever re-enable the
+# plugin's own odom publishing (e.g. to compare against cmd_vel_to_odom
+# again), remember this bridge entry needs to come back too, on a
+# non-conflicting topic name.
+
+# NOTE: the gz "tf" -> ROS "/tf" bridge entry was REMOVED on purpose.
+# Gazebo's DiffDrive system (gz-sim 8 / Harmonic) publishes its own
+# odom->base_footprint transform on its <tf_topic>; the documented SDF
+# parameter list has no publish_odom_tf switch. With that topic bridged to
+# /tf, DiffDrive's wheel-odometry transform competed with the EKF's
+# odom->base_footprint transform on the same parent/child pair.
+# The EKF (robot_localization), ground_truth_map_odom_bridge.py and
+# robot_state_publisher are now the only /tf publishers. Do not re-add this
+# entry unless something else in gz actually needs to appear in /tf.
+
+- ros_topic_name: "joint_states"
+  gz_topic_name: "joint_states"
+  ros_type_name: "sensor_msgs/msg/JointState"
+  gz_type_name: "gz.msgs.Model"
+  direction: GZ_TO_ROS
+
+# Ground-truth pose feeding ground_truth_map_odom_bridge.py
+- ros_topic_name: "ground_truth/pose"
+  gz_topic_name: "ground_truth/pose"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "imu/data"
+  gz_topic_name: "imu/data"
+  ros_type_name: "sensor_msgs/msg/Imu"
+  gz_type_name: "gz.msgs.IMU"
+  direction: GZ_TO_ROS
+
+# STEREO PAIR (replaces the old mono camera/image_raw + camera/camera_info).
+# gz camera_info lands on *_raw names; scripts/stereo_camera_info_fixer.py
+# republishes it as stereo/<side>/camera_info with a correct right-camera
+# baseline term (Tx = -fx * baseline), which gz does not provide.
+- ros_topic_name: "stereo/left/image_raw"
+  gz_topic_name: "stereo/left/image"
+  ros_type_name: "sensor_msgs/msg/Image"
+  gz_type_name: "gz.msgs.Image"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "stereo/left/camera_info_raw"
+  gz_topic_name: "stereo/left/camera_info"
+  ros_type_name: "sensor_msgs/msg/CameraInfo"
+  gz_type_name: "gz.msgs.CameraInfo"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "stereo/right/image_raw"
+  gz_topic_name: "stereo/right/image"
+  ros_type_name: "sensor_msgs/msg/Image"
+  gz_type_name: "gz.msgs.Image"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "stereo/right/camera_info_raw"
+  gz_topic_name: "stereo/right/camera_info"
+  ros_type_name: "sensor_msgs/msg/CameraInfo"
+  gz_type_name: "gz.msgs.CameraInfo"
+  direction: GZ_TO_ROS
+
+# NOTE: this is sensor_msgs/LaserScan, not Range -- see the comment in
+# robot_urdf.xacro's ToF section for why the message type had to change.
+- ros_topic_name: "tof_front/scan"
+  gz_topic_name: "tof_front/scan"
+  ros_type_name: "sensor_msgs/msg/LaserScan"
+  gz_type_name: "gz.msgs.LaserScan"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "gps/fix"
+  gz_topic_name: "gps/fix"
+  ros_type_name: "sensor_msgs/msg/NavSatFix"
+  gz_type_name: "gz.msgs.NavSat"
+  direction: GZ_TO_ROS
+
+# Supplied course baseline
+- ros_topic_name: /scan
+  gz_topic_name: /scan
+  ros_type_name: sensor_msgs/msg/LaserScan
+  gz_type_name: gz.msgs.LaserScan
+  direction: GZ_TO_ROS
