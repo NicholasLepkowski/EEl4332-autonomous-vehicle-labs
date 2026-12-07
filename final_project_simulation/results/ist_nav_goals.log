@@ -1,0 +1,90 @@
+[WARN] [1796401843.173081371] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[WARN] [1796401843.173135598] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.
+GOAL Near_1003: map (5.85, -3.10, yaw -0.50)
+  Near_1003: distance remaining 0.00 m, recoveries 0
+  Near_1003: distance remaining 6.14 m, recoveries 0
+  Near_1003: distance remaining 5.69 m, recoveries 0
+  Near_1003: distance remaining 5.27 m, recoveries 0
+  Near_1003: distance remaining 4.78 m, recoveries 0
+  Near_1003: distance remaining 4.34 m, recoveries 0
+  Near_1003: distance remaining 3.81 m, recoveries 0
+  Near_1003: distance remaining 3.32 m, recoveries 0
+  Near_1003: distance remaining 2.86 m, recoveries 0
+  Near_1003: distance remaining 2.39 m, recoveries 0
+  Near_1003: distance remaining 1.86 m, recoveries 0
+  Near_1003: distance remaining 1.29 m, recoveries 0
+  Near_1003: distance remaining 0.79 m, recoveries 0
+  Near_1003: distance remaining 0.29 m, recoveries 0
+RESULT Near_1003: SUCCEEDED after 184.5 s sim time
+  waited 3 s at Near_1003
+GOAL Near_1066: map (10.27, 5.32, yaw 0.15)
+  Near_1066: distance remaining 0.00 m, recoveries 0
+  Near_1066: distance remaining 13.51 m, recoveries 0
+  Near_1066: distance remaining 13.01 m, recoveries 0
+  Near_1066: distance remaining 12.70 m, recoveries 0
+  Near_1066: distance remaining 12.31 m, recoveries 0
+  Near_1066: distance remaining 11.88 m, recoveries 0
+  Near_1066: distance remaining 11.41 m, recoveries 0
+  Near_1066: distance remaining 11.00 m, recoveries 0
+  Near_1066: distance remaining 10.78 m, recoveries 0
+  Near_1066: distance remaining 10.46 m, recoveries 0
+  Near_1066: distance remaining 10.08 m, recoveries 0
+  Near_1066: distance remaining 9.76 m, recoveries 0
+  Near_1066: distance remaining 9.38 m, recoveries 0
+  Near_1066: distance remaining 8.93 m, recoveries 0
+  Near_1066: distance remaining 8.43 m, recoveries 0
+  Near_1066: distance remaining 8.03 m, recoveries 0
+  Near_1066: distance remaining 7.78 m, recoveries 0
+  Near_1066: distance remaining 7.26 m, recoveries 0
+  Near_1066: distance remaining 6.96 m, recoveries 0
+  Near_1066: distance remaining 6.46 m, recoveries 0
+  Near_1066: distance remaining 6.01 m, recoveries 0
+  Near_1066: distance remaining 5.53 m, recoveries 0
+  Near_1066: distance remaining 5.06 m, recoveries 0
+  Near_1066: distance remaining 4.63 m, recoveries 0
+  Near_1066: distance remaining 4.13 m, recoveries 0
+  Near_1066: distance remaining 3.69 m, recoveries 0
+  Near_1066: distance remaining 3.22 m, recoveries 0
+  Near_1066: distance remaining 2.83 m, recoveries 0
+  Near_1066: distance remaining 2.38 m, recoveries 0
+  Near_1066: distance remaining 2.06 m, recoveries 0
+  Near_1066: distance remaining 1.61 m, recoveries 0
+  Near_1066: distance remaining 1.16 m, recoveries 0
+  Near_1066: distance remaining 0.71 m, recoveries 0
+  Near_1066: distance remaining 0.34 m, recoveries 0
+  Near_1066: distance remaining 0.16 m, recoveries 0
+RESULT Near_1066: SUCCEEDED after 50.1 s sim time
+  waited 3 s at Near_1066
+GOAL Home: map (0.00, 0.00, yaw 0.00)
+  Home: distance remaining 0.00 m, recoveries 0
+  Home: distance remaining 11.49 m, recoveries 0
+  Home: distance remaining 11.58 m, recoveries 0
+  Home: distance remaining 11.10 m, recoveries 0
+  Home: distance remaining 10.64 m, recoveries 0
+  Home: distance remaining 10.07 m, recoveries 0
+  Home: distance remaining 9.57 m, recoveries 0
+  Home: distance remaining 9.10 m, recoveries 0
+  Home: distance remaining 8.73 m, recoveries 0
+  Home: distance remaining 8.21 m, recoveries 0
+  Home: distance remaining 7.66 m, recoveries 0
+  Home: distance remaining 7.17 m, recoveries 0
+  Home: distance remaining 6.67 m, recoveries 0
+  Home: distance remaining 6.15 m, recoveries 0
+  Home: distance remaining 5.64 m, recoveries 0
+  Home: distance remaining 5.09 m, recoveries 0
+  Home: distance remaining 4.54 m, recoveries 0
+  Home: distance remaining 4.15 m, recoveries 0
+  Home: distance remaining 3.63 m, recoveries 0
+  Home: distance remaining 3.13 m, recoveries 0
+  Home: distance remaining 2.61 m, recoveries 0
+  Home: distance remaining 2.09 m, recoveries 0
+  Home: distance remaining 1.54 m, recoveries 0
+  Home: distance remaining 1.05 m, recoveries 0
+  Home: distance remaining 0.48 m, recoveries 0
+  Home: distance remaining 0.14 m, recoveries 0
+  Home: distance remaining 0.12 m, recoveries 0
+  Home: distance remaining 0.12 m, recoveries 0
+  Home: distance remaining 0.12 m, recoveries 0
+RESULT Home: SUCCEEDED after 48.4 s sim time
+  waited 3 s at Home
+ALL_GOALS_SUCCEEDED

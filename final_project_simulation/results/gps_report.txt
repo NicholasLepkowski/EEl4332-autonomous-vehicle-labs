@@ -1,0 +1,11 @@
+Horizontal RMSE / final error (meters):
+unmodified
+  baseline: 0.070 / 0.093
+  fused: 0.273 / 0.090
+  rtk: 0.025 / 0.036
+controlled_scale_error
+  baseline: 0.474 / 0.085
+  fused: 0.433 / 0.053
+  rtk: 0.026 / 0.036
+Open /home/claude/repo/eel4332-autonomous-vehicle-labs/final_project_simulation/results/gps_rtk_comparison/comparison.png; metrics.json has numeric results.
+GPS may improve or worsen error. The controlled panel adds a declared scale error; it is not the unmodified simulator result or improved navigation.

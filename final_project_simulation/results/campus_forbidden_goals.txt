@@ -1,0 +1,2 @@
+[planner_server]: GridBased plugin failed to plan from (-138.28, 157.54) to (-146.27, 157.53): "Goal Coordinates of(-146.270000, 157.530000) was in lethal cost"
+[planner_server]: GridBased plugin failed to plan from (-138.29, 157.54) to (-266.90, 147.90): "Goal Coordinates of(-266.900000, 147.900000) was in lethal cost"

@@ -1,0 +1,103 @@
+{
+  "schema": 2,
+  "complete": true,
+  "world": {
+    "world": "/home/claude/repo/eel4332-autonomous-vehicle-labs/final_project_simulation/campus/campus.sdf",
+    "world_name": "default",
+    "datum": [
+      28.1485,
+      -81.8495,
+      0.0
+    ],
+    "home_xy": [
+      -138.269497,
+      157.530227
+    ],
+    "home_yaw": 1.338654
+  },
+  "profiles": {
+    "ordinary": {
+      "horizontal_std_deg": 1.5e-05,
+      "vertical_std_m": 3.0
+    },
+    "rtk": {
+      "horizontal_std_deg": 2e-07,
+      "vertical_std_m": 0.03
+    }
+  },
+  "motion_source": "wheel_joint_velocity",
+  "baseline": "/odometry/filtered: measured wheel-joint vx + IMU yaw rate",
+  "topics": {
+    "odometry": "/odometry/filtered",
+    "gps": "/gps/fix",
+    "rtk": "/gps/rtk_fix",
+    "evaluation_only": "/ground_truth/pose"
+  },
+  "runtime_ekf_parameters": {
+    "imu0": "/imu/data",
+    "imu0_config": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false
+    ],
+    "imu1": null,
+    "odom0": "/wheel/odometry",
+    "odom0_config": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "odom1": null,
+    "pose0": null,
+    "twist0": null,
+    "world_frame": "odom"
+  },
+  "settings": {
+    "initial_std_m": 0.25,
+    "process_variance_m2_per_s": 0.0025,
+    "process_variance_m2_per_m": 0.04,
+    "fallback_horizontal_std_deg": 1.5e-05,
+    "gps_gate_mahalanobis_squared": 25.0,
+    "max_world_radius_m": 2000.0,
+    "max_interpolation_gap_s": 0.5,
+    "controlled_prediction_scale": 1.15
+  },
+  "settings_sha256": "f26f97f984e5c5be39b7f07704803fe20940343ddd958b1845da61a692ccf720",
+  "initialization": "Known commanded Home spawn pose from mission.json; no truth alignment",
+  "counts": {
+    "odom": 1619,
+    "gps": 270,
+    "rtk": 272,
+    "truth": 1587
+  },
+  "gps_mount_xyz": [
+    0.0,
+    0.0,
+    0.08
+  ],
+  "error": null
+}
